@@ -1,0 +1,303 @@
+<app-navbar></app-navbar>
+<div class="container p-5 mx-auto">
+  
+  <h2 class="font-bold text-lg">المغاسل</h2>
+
+  <div class="flex items-center justify-between pt-3 gap-3">
+    <input
+      class="border border-gray-200 rounded-md px-3 py-2 text-sm w-64 focus:outline-none focus:border-teal-400"
+      type="text"
+      placeholder="بحث"
+      [value]="searchTerm"
+      (input)="onSearch($any($event.target).value)"
+    />
+    <button
+      (click)="openAdd()"
+      class="flex items-center gap-2 px-4 py-2 bg-[#3dbfa0] text-white text-sm rounded-md hover:bg-[#35a98e] transition-colors"
+    >
+      <i class="fas fa-plus text-xs"></i>
+      اضافة
+    </button>
+  </div>
+
+  
+  <div class="mt-5 border border-gray-200 rounded-lg overflow-hidden">
+    <table class="w-full">
+      
+      <thead>
+        <tr class="border-b border-gray-200 bg-white">
+          <th class="p-3 text-right text-sm font-semibold text-gray-700">اسم المغسلة</th>
+          <th class="p-3 text-right text-sm font-semibold text-gray-700">البريد الالكتروني</th>
+          <th class="p-3 text-right text-sm font-semibold text-gray-700">رقم الهاتف</th>
+          <th class="p-3 text-right text-sm font-semibold text-gray-700">الاجراءات</th>
+        </tr>
+      </thead>
+      <tbody>
+        <ng-container *ngIf="loading">
+          <tr *ngFor="let i of [1,2,3,4,5]" class="border-b border-gray-100">
+            <td class="p-3"><div class="h-4 bg-gray-200 rounded animate-pulse w-32 mr-auto"></div></td>
+            <td class="p-3"><div class="h-4 bg-gray-200 rounded animate-pulse w-40 mr-auto"></div></td>
+            <td class="p-3"><div class="h-4 bg-gray-200 rounded animate-pulse w-24 mr-auto"></div></td>
+            <td class="p-3"><div class="h-4 bg-gray-200 rounded animate-pulse w-16 mr-auto"></div></td>
+          </tr>
+        </ng-container>
+      
+        <ng-container *ngIf="!loading">
+          <ng-container *ngIf="pageData.length > 0; else noData">
+            <tr *ngFor="let item of pageData" class="border-b border-gray-100 hover:bg-gray-50 transition-colors">
+              <td class="p-3 text-right text-sm">{{ item.Name }}</td>
+              <td class="p-3 text-right text-sm">{{ item.Email }}</td>
+              <td class="p-3 text-right text-sm">{{ item.PhoneNumber }}</td>
+              <td class="p-3 text-right">
+                <div class="flex items-center gap-3">
+                  <button (click)="goToDetails(item)" class="hover:opacity-70 transition-opacity">
+                    <i class="fas fa-eye text-teal-400"></i>
+                  </button>
+                  <button (click)="openEdit(item)" class="hover:opacity-70 transition-opacity">
+                    <i class="fas fa-edit text-amber-400"></i>
+                  </button>
+                  <button (click)="deleteItem(item)" class="hover:opacity-70 transition-opacity">
+                    <i class="fas fa-trash text-red-400"></i>
+                  </button>
+                </div>
+              </td>
+            </tr>
+          </ng-container>
+          <ng-template #noData>
+            <tr>
+              <td colspan="4" class="p-6 text-center text-sm text-gray-400">لا توجد بيانات</td>
+            </tr>
+          </ng-template>
+        </ng-container>
+      </tbody>
+    </table>
+
+
+    <div class="flex items-center justify-between px-4 py-3 border-t border-gray-200 bg-white">
+      <div class="flex items-center gap-2 text-sm text-gray-600">
+        <span>عدد العناصر في الصفحة</span>
+        <select
+          class="border border-gray-200 rounded px-2 py-1 pl-6 text-sm focus:outline-none focus:border-teal-400"
+          (change)="onPageSizeChange(+$any($event.target).value)"
+        >
+          <option value="5">5</option>
+          <option value="10">10</option>
+          <option value="25">25</option>
+          <option value="50">50</option>
+        </select>
+      </div>
+
+      <div class="flex items-center gap-3 text-sm text-gray-600">
+        <span>{{ rangeLabel }}</span>
+        <div class="flex items-center gap-1">
+          <button
+            (click)="goToPage(1)"
+            [disabled]="currentPage === 1"
+            class="p-1.5 rounded hover:bg-gray-100 disabled:opacity-30 transition-colors"
+          >
+            <i class="fas fa-angle-double-right text-xs"></i>
+          </button>
+          <button
+            (click)="goToPage(currentPage - 1)"
+            [disabled]="currentPage === 1"
+            class="p-1.5 rounded hover:bg-gray-100 disabled:opacity-30 transition-colors"
+          >
+            <i class="fas fa-angle-right text-xs"></i>
+          </button>
+          <button
+            (click)="goToPage(currentPage + 1)"
+            [disabled]="currentPage === totalPages"
+            class="p-1.5 rounded hover:bg-gray-100 disabled:opacity-30 transition-colors"
+          >
+            <i class="fas fa-angle-left text-xs"></i>
+          </button>
+          <button
+            (click)="goToPage(totalPages)"
+            [disabled]="currentPage === totalPages"
+            class="p-1.5 rounded hover:bg-gray-100 disabled:opacity-30 transition-colors"
+          >
+            <i class="fas fa-angle-double-left text-xs"></i>
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+
+<div
+  *ngIf="showEditModal && selectedItem"
+  class="fixed inset-0 bg-black/40 flex items-center justify-center z-50"
+>
+  <div class="bg-white rounded-2xl shadow-xl p-6 w-full max-w-lg mx-4">
+    <div class="flex items-center justify-between mb-5">
+      <h3 class="font-semibold text-gray-800">تعديل المغسلة</h3>
+      <button (click)="closeEdit()" class="text-gray-400 hover:text-gray-600">
+        <i class="fas fa-times"></i>
+      </button>
+    </div>
+
+    <div class="space-y-4">
+      <div>
+        <label class="block text-sm text-gray-600 mb-1">الاسم</label>
+        <input
+          [(ngModel)]="selectedItem.Name"
+          class="w-full border border-gray-200 rounded-lg px-3 py-2 text-sm focus:outline-none focus:border-teal-400"
+        />
+      </div>
+      <div>
+        <label class="block text-sm text-gray-600 mb-1">رقم الحساب البنكي</label>
+        <input
+          [(ngModel)]="selectedItem.BankAccount"
+          class="w-full border border-gray-200 rounded-lg px-3 py-2 text-sm focus:outline-none focus:border-teal-400"
+        />
+      </div>
+      <div>
+        <label class="block text-sm text-gray-600 mb-1">البريد الالكتروني</label>
+        <input
+          [(ngModel)]="selectedItem.Email"
+          type="email"
+          class="w-full border border-gray-200 rounded-lg px-3 py-2 text-sm focus:outline-none focus:border-teal-400"
+        />
+      </div>
+      <div>
+        <label class="block text-sm text-gray-600 mb-1">رقم الهاتف</label>
+        <input
+          [(ngModel)]="selectedItem.PhoneNumber"
+          class="w-full border border-gray-200 rounded-lg px-3 py-2 text-sm focus:outline-none focus:border-teal-400"
+        />
+      </div>
+    </div>
+
+    <div class="flex gap-3 mt-6">
+      <button
+  (click)="saveEdit()"
+  [disabled]="saving"
+  class="flex-1 bg-[#3dbfa0] hover:bg-[#35a98e] disabled:opacity-60 disabled:cursor-not-allowed text-white text-sm py-2 rounded-lg transition-colors flex items-center justify-center gap-2"
+>
+  <i *ngIf="saving" class="fas fa-spinner fa-spin text-xs"></i>
+  <span>{{ saving ? 'جاري الحفظ...' : 'حفظ' }}</span>
+</button>
+      <button
+        (click)="closeEdit()"
+        class="flex-1 border border-gray-200 text-gray-600 text-sm py-2 rounded-lg hover:bg-gray-50 transition-colors"
+      >
+        إلغاء
+      </button>
+    </div>
+  </div>
+</div>
+
+<div *ngIf="showAddModal" class="fixed inset-0 bg-black/40 flex items-center justify-center z-50">
+  <div class="bg-white rounded-2xl shadow-xl p-6 w-full max-w-lg mx-4 max-h-[90vh] overflow-y-auto">
+    <div class="flex items-center justify-between mb-5">
+      <h3 class="font-semibold text-gray-800">اضافة مغسلة</h3>
+      <button (click)="closeAdd()" class="text-gray-400 hover:text-gray-600">
+        <i class="fas fa-times"></i>
+      </button>
+    </div>
+
+    <div class="space-y-4">
+      <div>
+        <label class="block text-sm text-gray-600 mb-1">الاسم</label>
+        <input
+          [(ngModel)]="newItem.Name"
+          class="w-full border border-gray-200 rounded-lg px-3 py-2 text-sm focus:outline-none focus:border-teal-400"
+        />
+      </div>
+      <div>
+        <label class="block text-sm text-gray-600 mb-1">رقم الحساب البنكي</label>
+        <input
+          [(ngModel)]="newItem.BankAccount"
+          class="w-full border border-gray-200 rounded-lg px-3 py-2 text-sm focus:outline-none focus:border-teal-400"
+        />
+      </div>
+      <div>
+        <label class="block text-sm text-gray-600 mb-1">البريد الالكتروني</label>
+        <input
+          [(ngModel)]="newItem.Email"
+          type="email"
+          class="w-full border border-gray-200 rounded-lg px-3 py-2 text-sm focus:outline-none focus:border-teal-400"
+        />
+      </div>
+      <div>
+        <label class="block text-sm text-gray-600 mb-1">رقم الهاتف</label>
+        <input
+          [(ngModel)]="newItem.PhoneNumber"
+          class="w-full border border-gray-200 rounded-lg px-3 py-2 text-sm focus:outline-none focus:border-teal-400"
+        />
+      </div>
+      <div>
+        <label class="block text-sm text-gray-600 mb-1">رابط صورة السجل التجاري</label>
+        <input
+          [(ngModel)]="newItem.CommercialRegistrationImageUrl"
+          class="w-full border border-gray-200 rounded-lg px-3 py-2 text-sm focus:outline-none focus:border-teal-400"
+        />
+      </div>
+      <div>
+        <label class="block text-sm text-gray-600 mb-1">رابط عقد التأسيس</label>
+        <input
+          [(ngModel)]="newItem.IncorporationContractImageUrl"
+          class="w-full border border-gray-200 rounded-lg px-3 py-2 text-sm focus:outline-none focus:border-teal-400"
+        />
+      </div>
+      <div>
+        <label class="block text-sm text-gray-600 mb-1">رابط رخصة المهنة</label>
+        <input
+          [(ngModel)]="newItem.ProfessionalPracticelicenseImageUrl"
+          class="w-full border border-gray-200 rounded-lg px-3 py-2 text-sm focus:outline-none focus:border-teal-400"
+        />
+      </div>
+      <div>
+        <label class="block text-sm text-gray-600 mb-1">رابط صورة الضريبة</label>
+        <input
+          [(ngModel)]="newItem.TaxNumberImageUrl"
+          class="w-full border border-gray-200 rounded-lg px-3 py-2 text-sm focus:outline-none focus:border-teal-400"
+        />
+      </div>
+      <div>
+        <label class="block text-sm text-gray-600 mb-1">رابط العنوان الوطني</label>
+        <input
+          [(ngModel)]="newItem.NationalAddressImageUrl"
+          class="w-full border border-gray-200 rounded-lg px-3 py-2 text-sm focus:outline-none focus:border-teal-400"
+        />
+      </div>
+      <div>
+        <label class="block text-sm text-gray-600 mb-1">رابط صورة الهوية</label>
+        <input
+          [(ngModel)]="newItem.NationalIdImageUrl"
+          class="w-full border border-gray-200 rounded-lg px-3 py-2 text-sm focus:outline-none focus:border-teal-400"
+        />
+      </div>
+      <div>
+        <label class="block text-sm text-gray-600 mb-1">رابط صورة الحساب البنكي</label>
+        <input
+          [(ngModel)]="newItem.BankAccountImageUrl"
+          class="w-full border border-gray-200 rounded-lg px-3 py-2 text-sm focus:outline-none focus:border-teal-400"
+        />
+      </div>
+      <div>
+        <label class="block text-sm text-gray-600 mb-1">رابط البريد الرسمي</label>
+        <input
+          [(ngModel)]="newItem.OfficalEmailImageUrl"
+          class="w-full border border-gray-200 rounded-lg px-3 py-2 text-sm focus:outline-none focus:border-teal-400"
+        />
+      </div>
+    </div>
+
+    <div class="flex gap-3 mt-6">
+      <button
+        (click)="saveAdd()"
+        class="flex-1 bg-[#3dbfa0] hover:bg-[#35a98e] text-white text-sm py-2 rounded-lg transition-colors"
+      >
+        اضافة
+      </button>
+      <button
+        (click)="closeAdd()"
+        class="flex-1 border border-gray-200 text-gray-600 text-sm py-2 rounded-lg hover:bg-gray-50 transition-colors"
+      >
+        إلغاء
+      </button>
+    </div>
+  </div>
+</div>

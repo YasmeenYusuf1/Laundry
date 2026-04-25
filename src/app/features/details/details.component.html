@@ -1,0 +1,92 @@
+<app-navbar></app-navbar>
+<div class="container p-5 mx-auto" dir="rtl">
+
+  <button (click)="goBack()" class="flex items-center gap-2 text-sm text-gray-500 hover:text-teal-500 mb-5 transition-colors">
+    <i class="fas fa-arrow-right"></i>
+    <span>العودة إلى المغاسل</span>
+  </button>
+
+
+  <div *ngIf="loading === true" class="flex justify-center items-center py-20">
+    <i class="fas fa-spinner fa-spin text-teal-400 text-2xl"></i>
+  </div>
+
+  <div *ngIf="error" class="text-center py-20 text-red-400 text-sm">
+    حدث خطأ أثناء تحميل البيانات
+  </div>
+
+  <div *ngIf="loading === false && laundry !== null">
+
+    
+    <div class="bg-white border border-gray-200 rounded-2xl p-6 mb-5 flex items-center gap-4">
+      <div class="w-14 h-14 rounded-full bg-teal-50 flex items-center justify-center">
+        <i class="fas fa-store text-teal-400 text-xl"></i>
+      </div>
+      <div>
+        <h2 class="text-lg font-bold text-gray-800">{{ laundry.Name }}</h2>
+        <p class="text-sm text-gray-400">{{ laundry.Email }}</p>
+      </div>
+    </div>
+
+
+    <div class="bg-white border border-gray-200 rounded-2xl p-6 mb-5">
+      <h3 class="font-semibold text-gray-700 mb-4 pb-2 border-b border-gray-100">المعلومات الأساسية</h3>
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+
+        <div class="flex flex-col gap-1">
+          <span class="text-xs text-gray-400">اسم المغسلة</span>
+          <span class="text-sm text-gray-700 font-medium">{{ laundry.Name || '—' }}</span>
+        </div>
+
+        <div class="flex flex-col gap-1">
+          <span class="text-xs text-gray-400">البريد الإلكتروني</span>
+          <span class="text-sm text-gray-700 font-medium">{{ laundry.Email || '—' }}</span>
+        </div>
+
+        <div class="flex flex-col gap-1">
+          <span class="text-xs text-gray-400">رقم الهاتف</span>
+          <span class="text-sm text-gray-700 font-medium">{{ laundry.PhoneNumber || '—' }}</span>
+        </div>
+
+        <div class="flex flex-col gap-1">
+          <span class="text-xs text-gray-400">رقم الحساب البنكي</span>
+          <span class="text-sm text-gray-700 font-medium">{{ laundry.BankAccount || '—' }}</span>
+        </div>
+
+      </div>
+    </div>
+
+  
+    <div class="bg-white border border-gray-200 rounded-2xl p-6">
+      <h3 class="font-semibold text-gray-700 mb-4 pb-2 border-b border-gray-100">المستندات والمرفقات</h3>
+      <div class="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-4">
+
+        <ng-container *ngFor="let doc of documents">
+          <a [href]="doc.url || '#'" [target]="doc.url ? '_blank' : '_self'"
+            class="flex flex-col items-center gap-2 border border-gray-100 rounded-xl p-3 hover:border-teal-300 hover:shadow-sm transition-all group cursor-pointer">
+
+            <div class="w-full h-28 rounded-lg overflow-hidden bg-gray-50 flex items-center justify-center">
+              <img *ngIf="doc.url" [src]="doc.url" [alt]="doc.label"
+                class="w-full h-full object-cover group-hover:scale-105 transition-transform" />
+              <div *ngIf="!doc.url" class="flex flex-col items-center gap-1 text-gray-300">
+                <i class="fas fa-file-image text-3xl"></i>
+                <span class="text-xs">لا توجد صورة</span>
+              </div>
+            </div>
+
+         
+            <span class="text-xs text-gray-600 text-center font-medium">{{ doc.label }}</span>
+
+         
+            <span *ngIf="doc.url" class="text-xs text-teal-500 flex items-center gap-1">
+              <i class="fas fa-external-link-alt text-xs"></i> عرض
+            </span>
+
+          </a>
+        </ng-container>
+
+      </div>
+    </div>
+
+  </div>
+</div>
